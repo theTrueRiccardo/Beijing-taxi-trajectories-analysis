@@ -15,7 +15,7 @@
   <progress class="progress is-small is-primary" max="100">30%</progress>
 </div>
 <br>
-<h2 class="title is-2" >{{totaleRilevazioni}}</h2>
+<h2 class="title is-2" >{{totalDetectionsLabel}}</h2>
 <br>
 <br>
 <br>
@@ -40,12 +40,12 @@
 <div id="chart"></div>
 <br>
 <br>
-<h3 class="subtitle is-3" style="text-align:center;"  > Distanza totale: {{scheda?.km?.toFixed(2)}} km</h3>
-<h3 class="subtitle is-3" style="text-align:center;" > Incasso totale: {{scheda?.yuan?.toFixed(2)}} ¥ </h3>
+<h3 class="subtitle is-3" style="text-align:center;"  > Distanza totale: {{profile?.km?.toFixed(2)}} km</h3>
+<h3 class="subtitle is-3" style="text-align:center;" > Incasso totale: {{profile?.yuan?.toFixed(2)}} ¥ </h3>
 <br>
 <br>
 <br>
-<mat-tab-group (selectedIndexChange)="visibile($event)">
+<mat-tab-group (selectedIndexChange)="setVisible($event)">
   <mat-tab label="2/2/2008">
   </mat-tab>
   <mat-tab label="3/2/2008"  >

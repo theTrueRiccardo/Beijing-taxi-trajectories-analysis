@@ -1,28 +1,28 @@
-import { schedaTaxi } from './../schedaTaxi';
+import { TaxiProfile } from './../taxi-profile';
 import { Component, OnInit } from '@angular/core';
 import { FormControl, FormGroup } from '@angular/forms';
-import { SchedaTaxiService } from '../scheda-taxi.service';
+import { TaxiProfileService } from '../taxi-profile.service';
 import { HttpErrorResponse } from '@angular/common/http';
 import * as am4core from '@amcharts/amcharts4/core';
 import * as am4charts from '@amcharts/amcharts4/charts';
 import am4themes_animated from '@amcharts/amcharts4/themes/animated';
-import { coordinata } from '../coordinata';
+import { Coordinate } from '../coordinate';
 
 
 @Component({
-  selector: 'app-scheda-taxi',
-  templateUrl: './scheda-taxi.component.html',
-  styleUrls: ['./scheda-taxi.component.css']
+  selector: 'app-taxi-profile',
+  templateUrl: './taxi-profile.component.html',
+  styleUrls: ['./taxi-profile.component.css']
 })
-export class SchedaTaxiComponent implements OnInit {
+export class TaxiProfileComponent implements OnInit {
   id: Number = 0;
    formData: FormGroup =  new FormGroup({
     id : new FormControl,
  });
-  totaleRilevazioni = ""
-  scheda: schedaTaxi | undefined;
+  totalDetectionsLabel = ""
+  profile: TaxiProfile | undefined;
 
-  constructor(private schedaService : SchedaTaxiService) { }
+  constructor(private profileService : TaxiProfileService) { }
 
   ngOnInit(): void {
     document.getElementById("loading")!.style.display = 'none';
@@ -35,13 +35,13 @@ export class SchedaTaxiComponent implements OnInit {
     document.getElementById("loading")!.style.display = 'block';
     this.id = data.id;
     console.log(this.id)
-    this.getScheda();
+    this.getProfile();
 
   }
 
   visible =[true,false,false,false,false,false,false]
 
-  visibile(num : any){
+  setVisible(num : any){
     this.visible = [false,false,false,false,false,false,false]
     console.log(num)
     this.visible[num] = true
@@ -49,23 +49,23 @@ export class SchedaTaxiComponent implements OnInit {
 
 
 
-  public getScheda(): void{
-    this.schedaService.getScheda(this.id).subscribe(
-      (response: schedaTaxi) => {
-        this.scheda = response;
+  public getProfile(): void{
+    this.profileService.getProfile(this.id).subscribe(
+      (response: TaxiProfile) => {
+        this.profile = response;
 
-        this.totaleRilevazioni= "Totale rilevazioni: "+this.scheda.rilevazioniTotali
-        this.giornoNotte();
-        this.tempoAttivita();
-        this.fascia();
-        this.luoghiDiInteresse()
-        this.percorso(0);
-        this.percorso(1);
-        this.percorso(2);
-        this.percorso(3);
-        this.percorso(4);
-        this.percorso(5);
-        this.percorso(6);
+        this.totalDetectionsLabel= "Totale rilevazioni: "+this.profile.rilevazioniTotali
+        this.drawDayNight();
+        this.drawActivityTime();
+        this.drawTimeSlots();
+        this.drawPointsOfInterest()
+        this.drawRoute(0);
+        this.drawRoute(1);
+        this.drawRoute(2);
+        this.drawRoute(3);
+        this.drawRoute(4);
+        this.drawRoute(5);
+        this.drawRoute(6);
 
       },
       (error : HttpErrorResponse) => {
@@ -74,24 +74,24 @@ export class SchedaTaxiComponent implements OnInit {
     )
   }
 
-  giornoNotte(){
+  drawDayNight(){
     am4core.useTheme(am4themes_animated);
-    let rilevazioniGiorno = this.scheda?.rilevazioniGiorno
-    let rilevazioniNotte = this.scheda?.rilevazioniNotte
+    let dayDetections = this.profile?.rilevazioniGiorno
+    let nightDetections = this.profile?.rilevazioniNotte
      document.getElementById("loading")!.style.display = 'none';
      document.getElementById("points")!.style.display = 'block';
     let chart = am4core.create("chartdiv", am4charts.PieChart);
     chart.data = [ {
-      "fascia": "Giorno",
-      "rilevazioni": rilevazioniGiorno
+      "slot": "Giorno",
+      "detections": dayDetections
     },{
-      "fascia": "Notte",
-      "rilevazioni": rilevazioniNotte
+      "slot": "Notte",
+      "detections": nightDetections
     }
     ];
     let pieSeries = chart.series.push(new am4charts.PieSeries());
-    pieSeries.dataFields.value = "rilevazioni";
-    pieSeries.dataFields.category = "fascia";
+    pieSeries.dataFields.value = "detections";
+    pieSeries.dataFields.category = "slot";
     pieSeries.slices.template.stroke = am4core.color("#fff");
     pieSeries.slices.template.strokeOpacity = 1;
     pieSeries.hiddenState.properties.opacity = 1;
@@ -100,7 +100,7 @@ export class SchedaTaxiComponent implements OnInit {
     chart.hiddenState.properties.radius = am4core.percent(0);
   }
 
-  tempoAttivita(){
+  drawActivityTime(){
     am4core.useTheme(am4themes_animated);
 
     let chart = am4core.create("chartdiv1", am4charts.PieChart);
@@ -108,24 +108,24 @@ export class SchedaTaxiComponent implements OnInit {
 
 
     chart.data = [ {
-      "tempo": "Attivo",
-      "rilevazioni": this.scheda?.tempoAttivo
+      "time": "Attivo",
+      "detections": this.profile?.tempoAttivo
     },{
-      "tempo": "Fermo",
-      "rilevazioni": this.scheda?.tempoFermo
+      "time": "Fermo",
+      "detections": this.profile?.tempoFermo
     }
     ];
     let series = chart.series.push(new am4charts.PieSeries());
-    series.dataFields.value = "rilevazioni";
-    series.dataFields.radiusValue = "rilevazioni";
-    series.dataFields.category = "tempo";
+    series.dataFields.value = "detections";
+    series.dataFields.radiusValue = "detections";
+    series.dataFields.category = "time";
     series.slices.template.cornerRadius = 6;
     series.colors.step = 3;
     series.hiddenState.properties.endAngle = -90;
     chart.legend = new am4charts.Legend();
   }
 
-  fascia(){
+  drawTimeSlots(){
     am4core.useTheme(am4themes_animated);
 
     let chart = am4core.create("chartdiv2", am4charts.PieChart);
@@ -133,42 +133,42 @@ export class SchedaTaxiComponent implements OnInit {
 
 
     chart.data = [ {
-      "fascia": "Notte",
-      "rilevazioni": this.scheda?.numeroRilevazioniPerFasciaOraria?.[0][1]
+      "slot": "Notte",
+      "detections": this.profile?.numeroRilevazioniPerFasciaOraria?.[0][1]
     },{
-      "fascia": "Sera",
-      "rilevazioni": this.scheda?.numeroRilevazioniPerFasciaOraria?.[1][1]
+      "slot": "Sera",
+      "detections": this.profile?.numeroRilevazioniPerFasciaOraria?.[1][1]
     }
     ,{
-      "fascia": "Giorno",
-      "rilevazioni": this.scheda?.numeroRilevazioniPerFasciaOraria?.[2][1]
+      "slot": "Giorno",
+      "detections": this.profile?.numeroRilevazioniPerFasciaOraria?.[2][1]
     }
     ,{
-      "fascia": "Pomeriggio",
-      "rilevazioni": this.scheda?.numeroRilevazioniPerFasciaOraria?.[3][1]
+      "slot": "Pomeriggio",
+      "detections": this.profile?.numeroRilevazioniPerFasciaOraria?.[3][1]
     }
     ];
     let series = chart.series.push(new am4charts.PieSeries());
-    series.dataFields.value = "rilevazioni";
-    series.dataFields.radiusValue = "rilevazioni";
-    series.dataFields.category = "fascia";
+    series.dataFields.value = "detections";
+    series.dataFields.radiusValue = "detections";
+    series.dataFields.category = "slot";
     series.slices.template.cornerRadius = 6;
     series.colors.step = 3;
     series.hiddenState.properties.endAngle = -90;
     chart.legend = new am4charts.Legend();
   }
 
-//valore piu visualizza
-  percorso(giorno : any){
+// most displayed value
+  drawRoute(day : any){
     am4core.useTheme(am4themes_animated);
     // Themes end
-    let percorso_giorno  = this.scheda?.percorso[parseInt(giorno)][1]
+    let dayRoute  = this.profile?.percorso[parseInt(day)][1]
 
     // Create chart instance
-    let chart = am4core.create("chartdivs"+giorno, am4charts.XYChart);
-    console.log(giorno)
+    let chart = am4core.create("chartdivs"+day, am4charts.XYChart);
+    console.log(day)
 
-    percorso_giorno?.forEach(function (value)
+    dayRoute?.forEach(function (value)
       {chart.data.push({
         "x": value.longitudine,
         "ay": value.latitudine,
@@ -210,18 +210,18 @@ export class SchedaTaxiComponent implements OnInit {
     chart.scrollbarY = new am4core.Scrollbar();
   }
 
-  luoghiDiInteresse(){
+  drawPointsOfInterest(){
     am4core.useTheme(am4themes_animated);
     let chart = am4core.create("chart", am4charts.XYChart);
     chart.scrollbarX = new am4core.Scrollbar();
 
-    let luoghi  = this.scheda?.visite
+    let places  = this.profile?.visite
 
-    luoghi?.forEach(function (value)
+    places?.forEach(function (value)
         { if(value[0] != "Altro"){
           chart.data.push({
-          "parametro": value[0],
-          "valore": value[1],
+          "category": value[0],
+          "value": value[1],
         })}
       })
 
@@ -231,7 +231,7 @@ export class SchedaTaxiComponent implements OnInit {
 
 
     let categoryAxis = chart.xAxes.push(new am4charts.CategoryAxis());
-    categoryAxis.dataFields.category = "parametro";
+    categoryAxis.dataFields.category = "category";
     categoryAxis.renderer.grid.template.location = 0;
     categoryAxis.renderer.minGridDistance = 30;
     categoryAxis.renderer.labels.template.horizontalCenter = "right";
@@ -246,8 +246,8 @@ export class SchedaTaxiComponent implements OnInit {
     // Create series
     let series = chart.series.push(new am4charts.ColumnSeries());
     series.sequencedInterpolation = true;
-    series.dataFields.valueY = "valore";
-    series.dataFields.categoryX = "parametro";
+    series.dataFields.valueY = "value";
+    series.dataFields.categoryX = "category";
     series.tooltipText = "{valueY}";
     series.columns.template.strokeWidth = 0;
 

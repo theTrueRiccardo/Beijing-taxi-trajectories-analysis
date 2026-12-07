@@ -1,6 +1,7 @@
-import { coordinata } from "./coordinata";
+import { Coordinate } from "./coordinate";
 
-export interface schedaTaxi {
+// Field names mirror the backend JSON response and must not be renamed.
+export interface TaxiProfile {
 
   rilevazioniTotali : Number,
   rilevazioniGiorno : Number,
@@ -9,7 +10,7 @@ export interface schedaTaxi {
   numeroRilevazioniPerFasciaOraria : Array<[ String, Number]>,
   tempoAttivo : Number,
   tempoFermo : Number,
-  percorso : Array< [ String, Array<coordinata>] >
+  percorso : Array< [ String, Array<Coordinate>] >
   visite : Array<[String, Number]>,
   km : Number,
   yuan : Number

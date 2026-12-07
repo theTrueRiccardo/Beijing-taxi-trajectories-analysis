@@ -4,11 +4,11 @@ import { BrowserModule } from '@angular/platform-browser';
 import { HttpClient, HttpClientModule } from '@angular/common/http';
 
 import { AppComponent } from './app.component';
-import { SchedaTaxiComponent } from './scheda-taxi/scheda-taxi.component';
+import { TaxiProfileComponent } from './taxi-profile/taxi-profile.component';
 import { AppRoutingModule } from './app-routing.module';
 import { HomeComponent } from './home/home.component';
 import { MachineLearningComponent } from './machine-learning/machine-learning.component';
-import { AnalisiDimensionaleComponent } from './analisi-dimensionale/analisi-dimensionale.component';
+import { DimensionalAnalysisComponent } from './dimensional-analysis/dimensional-analysis.component';
 import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
 import {MatTabsModule} from '@angular/material/tabs';
 import { HeatMapComponent } from './heat-map/heat-map.component';
@@ -16,10 +16,10 @@ import { HeatMapComponent } from './heat-map/heat-map.component';
 @NgModule({
   declarations: [
     AppComponent,
-    SchedaTaxiComponent,
+    TaxiProfileComponent,
     HomeComponent,
     MachineLearningComponent,
-    AnalisiDimensionaleComponent,
+    DimensionalAnalysisComponent,
     HeatMapComponent,
 
   ],

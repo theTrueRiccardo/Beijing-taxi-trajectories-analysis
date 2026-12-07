@@ -1,4 +1,4 @@
-import { schedaTaxi } from './schedaTaxi';
+import { TaxiProfile } from './taxi-profile';
 import { Injectable } from '@angular/core';
 import { environment } from 'src/environments/environment';
 import { HttpClient } from '@angular/common/http';
@@ -7,14 +7,14 @@ import { Observable } from 'rxjs';
 @Injectable({
   providedIn: 'root'
 })
-export class SchedaTaxiService {
+export class TaxiProfileService {
 
   private apiServerUrl = environment.apiBaseUrl;
 
   constructor(private http : HttpClient) { }
 
-  public getScheda(id : Number ): Observable<schedaTaxi> {
-    return this.http.get<schedaTaxi>(`${this.apiServerUrl}/schedaTaxi/${id}`);
+  public getProfile(id : Number ): Observable<TaxiProfile> {
+    return this.http.get<TaxiProfile>(`${this.apiServerUrl}/schedaTaxi/${id}`);
   }
 
 }

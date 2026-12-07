@@ -6,20 +6,20 @@ import { environment } from 'src/environments/environment';
 @Injectable({
   providedIn: 'root'
 })
-export class AnanlisiDimensionaleService {
+export class DimensionalAnalysisService {
   private cache: JSON | undefined;
   private cachedObservable?: Observable<JSON> ;
-  private parametro? : String ;
+  private parameter? : String ;
   private range? : String ;
   private apiServerUrl = environment.apiBaseUrl;
 
   constructor(private http : HttpClient) { }
 
-  public getAnalisi(val : String , val1 : String): Observable<JSON> {
+  public getAnalysis(val : String , val1 : String): Observable<JSON> {
     let observable: Observable<JSON>;
-    if (this.cache && this.parametro == val && this.range == val1) {
+    if (this.cache && this.parameter == val && this.range == val1) {
     observable = of(this.cache);
-    }  else if (this.cachedObservable && this.parametro == val && this.range == val1) {
+    }  else if (this.cachedObservable && this.parameter == val && this.range == val1) {
     observable = this.cachedObservable;
     } else {
     this.cachedObservable = this.http.get<JSON>(`${this.apiServerUrl}/analisiDimensionale?dim=${val}&dim=${val1}`)

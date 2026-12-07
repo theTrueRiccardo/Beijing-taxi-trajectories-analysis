@@ -15,10 +15,10 @@ export class HeatMapComponent implements OnInit {
   constructor() { }
 
   ngOnInit(): void {
-    this.grafico()
+    this.drawChart()
   }
 
-  grafico() {
+  drawChart() {
     am4core.useTheme(am4themes_animated);
 // Themes end
 
