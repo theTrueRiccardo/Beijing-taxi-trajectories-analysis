@@ -4,19 +4,19 @@
 
 # Map static resources from the /public folder to the /assets URL path
 
-GET     /schedaTaxi/:id             controllers.SparkController.schedaTaxi(id : Int)
+GET     /schedaTaxi/:id             controllers.SparkController.taxiProfile(id : Int)
 
-GET     /analisiDimensionale        controllers.SparkController.analisiDimensionale(dim : List[String])
+GET     /analisiDimensionale        controllers.SparkController.dimensionalAnalysis(dim : List[String])
 
 GET     /testML                     controllers.SparkController.testML
 
 GET     /pipeline                   controllers.SparkController.pipeline
 
-GET     /classifica/:longitudine/:latitudine                 controllers.SparkController.classifica(longitudine : Double, latitudine : Double)
+GET     /classifica/:longitudine/:latitudine                 controllers.SparkController.classify(longitudine : Double, latitudine : Double)
 
 GET     /cluster                    controllers.SparkController.cluster
 
-GET     /valori                    controllers.SparkController.valori
+GET     /valori                    controllers.SparkController.values
 
 GET     /                           controllers.Assets.at(page = "index.html")
 
