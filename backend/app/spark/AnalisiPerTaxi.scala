@@ -78,7 +78,7 @@ class AnalisiPerTaxi(sparkContext: SparkContext) extends Serializable {
         rilevazioniTotali,
         rilevazioniGiorno,
         rilevazioniNotte,
-        s"il taxi con id: $id lavora principalmente di giorno; giorno: $rilevazioniGiorno, notte: $rilevazioniNotte."
+        s"il taxi con id: $id lavora principalmente di notte; giorno: $rilevazioniGiorno, notte: $rilevazioniNotte."
       )
     }
     return (
