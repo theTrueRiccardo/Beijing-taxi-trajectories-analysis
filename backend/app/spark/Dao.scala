@@ -3,7 +3,7 @@ import org.apache.spark.sql.SparkSession
 import org.apache.spark.SparkContext
 import org.apache.spark.SparkConf
 import models._
-import utile._
+import utils._
 import com.google.inject.Singleton
 
 @Singleton
@@ -16,31 +16,31 @@ class Dao {
     .appName("Simple Application")
     .config("spark.master", "local[*]")
     .getOrCreate()
-  val analisiPerTaxi = new AnalisiPerTaxi(spark.sparkContext)
-  val analisiDimensionale = new AnalisiDimensionale(spark.sparkContext)
+  val perTaxiAnalysis = new PerTaxiAnalysis(spark.sparkContext)
+  val dimensionalAnalysis = new DimensionalAnalysis(spark.sparkContext)
   val machineLearning =
-    new MachineLearning(spark.sparkContext, spark, analisiPerTaxi)
+    new MachineLearning(spark.sparkContext, spark, perTaxiAnalysis)
   val logData = spark.sparkContext.textFile(dataset).cache()
 
-  def schedaTaxi(id: Int): SchedaTaxi = {
-    return this.analisiPerTaxi.scheda(id)
+  def taxiProfile(id: Int): TaxiProfile = {
+    return this.perTaxiAnalysis.profile(id)
   }
-  def valori() {
-    this.analisiPerTaxi.valori
+  def values() {
+    this.perTaxiAnalysis.values
   }
 
-  def analisiDimensionale(
-      dimensioni: List[String]
+  def dimensionalAnalysis(
+      dimensions: List[String]
   ): Array[(List[Object], Int)] = {
-    return this.analisiDimensionale.queryDimensionale(dimensioni)
+    return this.dimensionalAnalysis.dimensionalQuery(dimensions)
   }
 
-  def pipeline(): Metriche = {
+  def pipeline(): Metrics = {
     return this.machineLearning.pipeline()
   }
 
-  def classifica(longitudine: Double, latitudine: Double): Int = {
-    return this.machineLearning.classifica(longitudine, latitudine)
+  def classify(longitude: Double, latitude: Double): Int = {
+    return this.machineLearning.classify(longitude, latitude)
   }
 
   def testML(): List[String] = {

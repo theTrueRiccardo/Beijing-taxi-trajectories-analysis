@@ -7,7 +7,7 @@ import play.api.libs.json._
 import scala.collection._
 import spark._
 import models._
-import utile._
+import utils._
 
 @Singleton
 class SparkController @Inject() (
@@ -15,12 +15,41 @@ class SparkController @Inject() (
     val dao: Dao
 ) extends BaseController {
 
-  implicit val coordinataJson = Json.format[Coordinata]
-  implicit val dataOraJson = Json.format[DataOra]
-  implicit val rilevazioneJson = Json.format[Rilevazione]
-  implicit val SchedaTaxiJson = Json.format[SchedaTaxi]
-  implicit val metricheJson = Json.format[Metriche]
-  implicit val aggregatoJson = new Writes[Array[(List[Object], Int)]] {
+  // Maps the English field names to the JSON keys expected by the frontend,
+  // so that the API contract is unchanged.
+  private def jsonKeys(fieldToKey: (String, String)*) =
+    JsonConfiguration(JsonNaming(fieldToKey.toMap.withDefault(identity)))
+
+  implicit val coordinateJson = Json
+    .configured(
+      jsonKeys("longitude" -> "longitudine", "latitude" -> "latitudine")
+    )
+    .format[Coordinate]
+  implicit val dateTimeJson = Json
+    .configured(jsonKeys("date" -> "data", "time" -> "ora"))
+    .format[DateTime]
+  implicit val detectionJson = Json
+    .configured(
+      jsonKeys("dateTime" -> "dataOrario", "coordinate" -> "coordinata")
+    )
+    .format[Detection]
+  implicit val taxiProfileJson = Json
+    .configured(
+      jsonKeys(
+        "totalDetections" -> "rilevazioniTotali",
+        "dayDetections" -> "rilevazioniGiorno",
+        "nightDetections" -> "rilevazioniNotte",
+        "dayNightComparisonMsg" -> "msgConfrontoGiornoNotte",
+        "detectionsPerTimeSlot" -> "numeroRilevazioniPerFasciaOraria",
+        "activeTime" -> "tempoAttivo",
+        "idleTime" -> "tempoFermo",
+        "route" -> "percorso",
+        "visits" -> "visite"
+      )
+    )
+    .format[TaxiProfile]
+  implicit val metricsJson = Json.format[Metrics]
+  implicit val aggregateJson = new Writes[Array[(List[Object], Int)]] {
     def writes(aggr: Array[(List[Object], Int)]): JsObject = {
       var json = Json.obj()
       for (i <- 0 until aggr.length) {
@@ -31,39 +60,39 @@ class SparkController @Inject() (
   }
 
   def testML(): Action[AnyContent] = Action {
-    val risultato = dao.testML()
-    Ok(Json.toJson(risultato))
+    val result = dao.testML()
+    Ok(Json.toJson(result))
   }
 
   def pipeline(): Action[AnyContent] = Action {
-    val risultato = dao.pipeline()
-    Ok(Json.toJson(risultato))
+    val result = dao.pipeline()
+    Ok(Json.toJson(result))
   }
 
-  def schedaTaxi(id: Int): Action[AnyContent] = Action {
-    val risultato = dao.schedaTaxi(id)
-    Ok(Json.toJson(risultato))
+  def taxiProfile(id: Int): Action[AnyContent] = Action {
+    val result = dao.taxiProfile(id)
+    Ok(Json.toJson(result))
   }
 
-  def analisiDimensionale(dim: List[String]): Action[AnyContent] = Action {
-    val risultato = dao.analisiDimensionale(dim)
-    Ok(Json.toJson(risultato))
+  def dimensionalAnalysis(dim: List[String]): Action[AnyContent] = Action {
+    val result = dao.dimensionalAnalysis(dim)
+    Ok(Json.toJson(result))
   }
 
-  def classifica(longitudine: Double, latitudine: Double): Action[AnyContent] =
+  def classify(longitude: Double, latitude: Double): Action[AnyContent] =
     Action {
-      val ris = dao.classifica(longitudine, latitudine)
-      Ok(Json.toJson(ris))
+      val result = dao.classify(longitude, latitude)
+      Ok(Json.toJson(result))
     }
 
   def cluster(): Action[AnyContent] = Action {
-    val ris = dao.cluster()
-    Ok(Json.toJson(ris))
+    val result = dao.cluster()
+    Ok(Json.toJson(result))
   }
 
-  def valori(): Action[AnyContent] = Action {
-    val ris = dao.valori()
-    Ok(Json.toJson("ciao"))
+  def values(): Action[AnyContent] = Action {
+    val result = dao.values()
+    Ok(Json.toJson("hello"))
   }
 
 }

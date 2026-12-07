@@ -10,7 +10,7 @@ import org.apache.spark.ml.linalg.{Vector, Vectors}
 import org.apache.spark.ml.param.ParamMap
 import org.apache.spark.sql.Row
 import org.apache.spark.ml.util._
-import utile._
+import utils._
 import models._
 import org.apache.spark.sql.{Row, SparkSession}
 import org.apache.spark.sql.types.{
@@ -33,14 +33,14 @@ import org.apache.spark.ml.evaluation.ClusteringEvaluator
 class MachineLearning(
     sparkContext: SparkContext,
     sparkSession: SparkSession,
-    analisiPerTaxi: AnalisiPerTaxi
+    perTaxiAnalysis: PerTaxiAnalysis
 ) {
 
-  val fileTaxi = (sys.env
+  val taxiFiles = (sys.env
     .get("DATASET")
     .get
     .replaceAll("\\\\", "/")) + "/dataset/dataset.txt"
-  val rdd = sparkContext.textFile(fileTaxi).map(x => Util.parseRilevazione(x))
+  val rdd = sparkContext.textFile(taxiFiles).map(x => Util.parseDetection(x))
 
   def testML(): List[String] = {
 
@@ -135,44 +135,44 @@ class MachineLearning(
     return result
   }
 
-  def pipeline(): Metriche = {
+  def pipeline(): Metrics = {
     val spark = SparkSession.builder
       .appName("ML")
       .config("spark.master", "local[*]")
       .getOrCreate()
-    // eventualmente modificabili in 1 e 0
+    // possibly changeable to 1 and 0
     var rdd1 = rdd
       .filter(x =>
-        x.latitudine >= 35.0 && x.latitudine <= 44.0
-          && x.longitudine >= 115 && x.longitudine <= 118
+        x.latitude >= 35.0 && x.latitude <= 44.0
+          && x.longitude >= 115 && x.longitude <= 118
       )
       .map(x =>
-        (x.dataOrario.toLocalTime().toString(), x.longitudine, x.latitudine)
+        (x.dateTime.toLocalTime().toString(), x.longitude, x.latitude)
       )
-    // mettiamo il seme a pi greco per questioni di riproducibilità
-    // campioniamo perchè sennò l'addestramento è temporalmente insostenibile
+    // we set the seed to pi for reproducibility reasons
+    // we sample because otherwise training would take an unsustainable amount of time
     // withReplacement, fraction, seed
     val rdd2 = rdd1.sample(false, 0.01)
-    // creiamo il data frame
+    // we create the data frame
     val df =
-      spark.createDataFrame(rdd2).toDF("orario", "longitudine", "latitudine")
+      spark.createDataFrame(rdd2).toDF("time", "longitude", "latitude")
     // label
     val df1 = df.withColumn(
       "label",
       when(
-        col("orario") >= "08:00:00" && col("orario") <= "23:59:59",
+        col("time") >= "08:00:00" && col("time") <= "23:59:59",
         lit("1").cast("int")
       )
         .otherwise(lit("0").cast("int"))
     )
-    val df2 = df1.drop("orario")
+    val df2 = df1.drop("time")
     val assembler = new VectorAssembler()
-      .setInputCols(Array("longitudine", "latitudine"))
+      .setInputCols(Array("longitude", "latitude"))
       .setOutputCol("features")
-    val df3 = assembler.transform(df2).drop("longitudine").drop("latitudine")
-    // salviamo i dati per la visualizzazione offline
-    // il file sta nella root del progetto ma non viene passato su git, ognuno se lo crea per se
-    // println("ciao")
+    val df3 = assembler.transform(df2).drop("longitude").drop("latitude")
+    // we save the data for offline visualization
+    // the file is in the project root but is not committed to git, everyone creates their own
+    // println("hello")
     // df1.write.format("csv").save("C:\\Users\\Riccardo\\Desktop\\vis.csv")
     // df.write.csv("../../vis.csv")
     /*
@@ -185,11 +185,11 @@ class MachineLearning(
         var i=0;
         for (row <- df1.rdd.collect){
             i=i+1
-            var orario = row.mkString(",").split(",")(0)
-            var longitudine = row.mkString(",").split(",")(1)
-            var latitudine = row.mkString(",").split(",")(2)
-            var classe = row.mkString(",").split(",")(3)
-            if(i<20) println(s"$orario  $longitudine  $latitudine  $classe")
+            var time = row.mkString(",").split(",")(0)
+            var longitude = row.mkString(",").split(",")(1)
+            var latitude = row.mkString(",").split(",")(2)
+            var label = row.mkString(",").split(",")(3)
+            if(i<20) println(s"$time  $longitude  $latitude  $label")
         }
      */
     val data = df3
@@ -198,7 +198,7 @@ class MachineLearning(
     val train = splits(0)
     val test = splits(1)
 
-    // 2 nodi di input, 2 livelli hidden da 2 nodi ciascuno, 2 nodi di output
+    // 2 input nodes, 2 hidden layers of 2 nodes each, 2 output nodes
     val layers = Array[Int](2, 2, 2, 2)
 
     val trainer = new LogisticRegression()
@@ -207,6 +207,7 @@ class MachineLearning(
 
     // train the model
     val model = trainer.fit(train)
+    // "modello" is the on-disk model directory: path kept unchanged
     model.write.overwrite.save("modello")
     // compute accuracy on the test set
     val result = model.transform(test)
@@ -214,13 +215,13 @@ class MachineLearning(
     val evaluator = new MulticlassClassificationEvaluator()
       .setMetricName("accuracy")
     val acc = evaluator.evaluate(predictionAndLabels)
-    Metriche(acc, 0, 0) // fittizio
+    Metrics(acc, 0, 0) // dummy
   }
 
-  def classifica(longitudine: Double, latitudine: Double): Int = {
-    val modello = LogisticRegressionModel.load("modello")
+  def classify(longitude: Double, latitude: Double): Int = {
+    val model = LogisticRegressionModel.load("modello")
     val prediction =
-      modello.predict(ml.linalg.Vectors.dense(longitudine, latitudine))
+      model.predict(ml.linalg.Vectors.dense(longitude, latitude))
     println(prediction)
     return prediction.toInt
   }
