@@ -1,20 +1,20 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, OnInit } from '@angular/core';
-import { AnanlisiDimensionaleService } from '../ananlisi-dimensionale.service';
+import { DimensionalAnalysisService } from '../dimensional-analysis.service';
 import * as am4core from '@amcharts/amcharts4/core';
 import * as am4charts from '@amcharts/amcharts4/charts';
 import am4themes_animated from '@amcharts/amcharts4/themes/animated';
 
 @Component({
-  selector: 'app-analisi-dimensionale',
-  templateUrl: './analisi-dimensionale.component.html',
-  styleUrls: ['./analisi-dimensionale.component.css']
+  selector: 'app-dimensional-analysis',
+  templateUrl: './dimensional-analysis.component.html',
+  styleUrls: ['./dimensional-analysis.component.css']
 })
-export class AnalisiDimensionaleComponent implements OnInit {
+export class DimensionalAnalysisComponent implements OnInit {
 
-  dati : JSON | undefined;
-  parametro : String = ""
-  constructor(private analisiService : AnanlisiDimensionaleService) { }
+  data : JSON | undefined;
+  parameter : String = ""
+  constructor(private analysisService : DimensionalAnalysisService) { }
   check : number = 0
 
   ngOnInit(): void {
@@ -79,21 +79,21 @@ export class AnalisiDimensionaleComponent implements OnInit {
 
 
 
-  onClickSubmit(parametro: String, range:String ) {
+  onClickSubmit(parameter: String, range:String ) {
     document.getElementById("loading")!.style.display = 'block';
-    this.getAnalisi(parametro,range)
+    this.getAnalysis(parameter,range)
    }
 
    showPage(){
     console.log(0)
    }
 
-   public getAnalisi(val : String, val1 : String): void{
-    this.analisiService.getAnalisi(val,val1).subscribe(
+   public getAnalysis(val : String, val1 : String): void{
+    this.analysisService.getAnalysis(val,val1).subscribe(
       (response: JSON ) => {
-        this.dati = response;
-        console.log(this.dati)
-        this.grafico(response)
+        this.data = response;
+        console.log(this.data)
+        this.drawChart(response)
         this.check= 1
       },
       (error : HttpErrorResponse) => {
@@ -102,7 +102,7 @@ export class AnalisiDimensionaleComponent implements OnInit {
     )
   }
 
-  grafico( response: JSON ){
+  drawChart( response: JSON ){
         am4core.useTheme(am4themes_animated);
         let chart = am4core.create("chartdiv", am4charts.XYChart);
         chart.scrollbarX = new am4core.Scrollbar();
@@ -113,17 +113,17 @@ export class AnalisiDimensionaleComponent implements OnInit {
         let r  : String = JSON.stringify(response)
         console.log(r)
 
-        let parametro: String[] = r.split(",",7)
-        console.log(parametro)
+        let parameters: String[] = r.split(",",7)
+        console.log(parameters)
         let param : String[] = []
         let value : Number[] = []
 
-        for(let i = 0 ; i < parametro.length ; i++) {
-          let x = parametro[i].lastIndexOf(":")
-          let y = parametro[i].indexOf("(")
-          let z = parametro[i].indexOf(")")
-          value.push(parseInt(parametro[i].substring(x+1)))
-          param.push(parametro[i].substring(y+1,z))
+        for(let i = 0 ; i < parameters.length ; i++) {
+          let x = parameters[i].lastIndexOf(":")
+          let y = parameters[i].indexOf("(")
+          let z = parameters[i].indexOf(")")
+          value.push(parseInt(parameters[i].substring(x+1)))
+          param.push(parameters[i].substring(y+1,z))
         }
 
         console.log(param);
@@ -132,8 +132,8 @@ export class AnalisiDimensionaleComponent implements OnInit {
           let k = 0
           for( k = 0 ; k < param.length  ; k ++){
             chart.data.push({
-               "parametro" : param[k],
-               "valore": value[k]
+               "category" : param[k],
+               "value": value[k]
             })
           }
 
@@ -143,7 +143,7 @@ export class AnalisiDimensionaleComponent implements OnInit {
 
 
     let categoryAxis = chart.xAxes.push(new am4charts.CategoryAxis());
-    categoryAxis.dataFields.category = "parametro";
+    categoryAxis.dataFields.category = "category";
     categoryAxis.renderer.grid.template.location = 0;
     categoryAxis.renderer.minGridDistance = 30;
     categoryAxis.renderer.labels.template.horizontalCenter = "right";
@@ -158,8 +158,8 @@ export class AnalisiDimensionaleComponent implements OnInit {
     // Create series
     let series = chart.series.push(new am4charts.ColumnSeries());
     series.sequencedInterpolation = true;
-    series.dataFields.valueY = "valore";
-    series.dataFields.categoryX = "parametro";
+    series.dataFields.valueY = "value";
+    series.dataFields.categoryX = "category";
     series.tooltipText = "{valueY}";
     series.columns.template.strokeWidth = 0;
 
