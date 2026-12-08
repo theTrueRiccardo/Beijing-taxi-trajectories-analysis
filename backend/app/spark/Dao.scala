@@ -1,7 +1,5 @@
 package spark;
 import org.apache.spark.sql.SparkSession
-import org.apache.spark.SparkContext
-import org.apache.spark.SparkConf
 import models._
 import utils._
 import com.google.inject.Singleton
@@ -12,7 +10,8 @@ class Dao {
     .get("DATASET")
     .get
     .replaceAll("\\\\", "/") // Should be some file on your system
-  val spark = SparkSession.builder
+  val spark = SparkSession
+    .builder()
     .appName("Simple Application")
     .config("spark.master", "local[*]")
     .getOrCreate()
@@ -25,8 +24,8 @@ class Dao {
   def taxiProfile(id: Int): TaxiProfile = {
     return this.perTaxiAnalysis.profile(id)
   }
-  def values() {
-    this.perTaxiAnalysis.values
+  def values(): Unit = {
+    this.perTaxiAnalysis.values()
   }
 
   def dimensionalAnalysis(

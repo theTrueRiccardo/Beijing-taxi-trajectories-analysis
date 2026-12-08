@@ -1,13 +1,8 @@
 package spark;
-import org.apache.spark.sql.SparkSession
 import org.apache.spark.SparkContext
-import org.apache.spark.SparkConf
 import org.apache.spark.rdd.RDD
 import models._
 import utils._
-import scala.io._
-import scala.math._
-import scala.util.control.Breaks._
 import org.apache.spark.mllib.rdd.RDDFunctions._
 import java.time.temporal.ChronoUnit
 import java.nio.file.Paths
@@ -34,8 +29,8 @@ class PerTaxiAnalysis(sparkContext: SparkContext) extends Serializable {
     val detectionsPerTimeSlot =
       this.detectionsPerTimeSlot(id, detections)
     val times = taxiTimes(detections)
-    var activeTime = times._1
-    var idleTime = times._2
+    val activeTime = times._1
+    val idleTime = times._2
     val route = this.route(id, detections)
     val visits = placeVisits(detections)
     val km = kmTravelled(detections)
@@ -60,10 +55,10 @@ class PerTaxiAnalysis(sparkContext: SparkContext) extends Serializable {
       id: Int,
       detections: RDD[Detection]
   ): (Long, Long, Long, String) = {
-    val totalDetections = detections.count
+    val totalDetections = detections.count()
     val dayDetections = detections
       .filter(x => x.dateTime.getHour() >= 7 && x.dateTime.getHour() < 20)
-      .count
+      .count()
     val nightDetections = totalDetections - dayDetections
     if (dayDetections > nightDetections) {
       return (
@@ -108,7 +103,7 @@ class PerTaxiAnalysis(sparkContext: SparkContext) extends Serializable {
         )
       )
       .reduceByKey(_ + _)
-      .collect
+      .collect()
   }
 
   def route(
@@ -118,13 +113,12 @@ class PerTaxiAnalysis(sparkContext: SparkContext) extends Serializable {
     return detections
       .map(x =>
         (
-          x.dateTime.getDayOfMonth() + "/" + x.dateTime.getMonthValue() +
-            "/" + x.dateTime.getYear(),
+          s"${x.dateTime.getDayOfMonth()}/${x.dateTime.getMonthValue()}/${x.dateTime.getYear()}",
           List(x.coordinate)
         )
       )
       .reduceByKey(_ ::: _)
-      .collect
+      .collect()
   }
 
   def taxiTimes(detections: RDD[Detection]): (Double, Double) = {
@@ -138,9 +132,7 @@ class PerTaxiAnalysis(sparkContext: SparkContext) extends Serializable {
       .reduce((x, y) => x + y)
     val totalTime = detections
       .sliding(2)
-      .map { case Array(x, y) =>
-        x.dateTime.until(y.dateTime, ChronoUnit.MINUTES).toDouble
-      }
+      .map(x => x(0).dateTime.until(x(1).dateTime, ChronoUnit.MINUTES).toDouble)
       .reduce((x, y) => x + y)
     val activeTime = totalTime - idleTime
     // println(s"declarative method = $activeTime, $idleTime")
@@ -188,19 +180,18 @@ class PerTaxiAnalysis(sparkContext: SparkContext) extends Serializable {
         else ("Altro", 1)
       )
       .reduceByKey(_ + _)
-      .collect
+      .collect()
   }
 
   def kmTravelled(detections: RDD[Detection]): Double = {
     detections
       .map(x => x.coordinate)
       .sliding(2)
-      .map { case Array(x, y) => Util.haversine(x, y) }
+      .map(x => Util.haversine(x(0), x(1)))
       .reduce((x, y) => x + y)
   }
 
-  def values() {
-    var result = " "
+  def values(): Unit = {
     for (i <- 1100 until 1300) {
       if (i != 173 && i != 202) {
         val taxiProfile = profile(i)

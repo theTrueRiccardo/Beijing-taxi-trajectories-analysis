@@ -20,15 +20,15 @@ object Util extends Serializable {
   }
 
   def haversine(c1: Coordinate, c2: Coordinate): Double = {
-    var R = 6371; // Radius of the earth in km
-    var dLat = deg2rad(c2.latitude - c1.latitude); // deg2rad below
-    var dLon = deg2rad(c2.longitude - c1.longitude);
-    var a =
+    val R = 6371; // Radius of the earth in km
+    val dLat = deg2rad(c2.latitude - c1.latitude); // deg2rad below
+    val dLon = deg2rad(c2.longitude - c1.longitude);
+    val a =
       sin(dLat / 2) * sin(dLat / 2) +
         cos(deg2rad(c1.latitude)) * cos(deg2rad(c2.latitude)) *
         sin(dLon / 2) * sin(dLon / 2);
-    var c = 2 * atan2(sqrt(a), sqrt(1 - a));
-    var d = R * c; // Distance in km
+    val c = 2 * atan2(sqrt(a), sqrt(1 - a));
+    val d = R * c; // Distance in km
     return d;
   }
 
