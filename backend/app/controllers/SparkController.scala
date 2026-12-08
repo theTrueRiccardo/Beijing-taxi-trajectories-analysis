@@ -1,10 +1,8 @@
 package controllers
 
 import javax.inject._
-import play.api._
 import play.api.mvc._
 import play.api.libs.json._
-import scala.collection._
 import spark._
 import models._
 import utils._
@@ -20,20 +18,20 @@ class SparkController @Inject() (
   private def jsonKeys(fieldToKey: (String, String)*) =
     JsonConfiguration(JsonNaming(fieldToKey.toMap.withDefault(identity)))
 
-  implicit val coordinateJson = Json
+  implicit val coordinateJson: OFormat[Coordinate] = Json
     .configured(
       jsonKeys("longitude" -> "longitudine", "latitude" -> "latitudine")
     )
     .format[Coordinate]
-  implicit val dateTimeJson = Json
+  implicit val dateTimeJson: OFormat[DateTime] = Json
     .configured(jsonKeys("date" -> "data", "time" -> "ora"))
     .format[DateTime]
-  implicit val detectionJson = Json
+  implicit val detectionJson: OFormat[Detection] = Json
     .configured(
       jsonKeys("dateTime" -> "dataOrario", "coordinate" -> "coordinata")
     )
     .format[Detection]
-  implicit val taxiProfileJson = Json
+  implicit val taxiProfileJson: OFormat[TaxiProfile] = Json
     .configured(
       jsonKeys(
         "totalDetections" -> "rilevazioniTotali",
@@ -48,16 +46,17 @@ class SparkController @Inject() (
       )
     )
     .format[TaxiProfile]
-  implicit val metricsJson = Json.format[Metrics]
-  implicit val aggregateJson = new Writes[Array[(List[Object], Int)]] {
-    def writes(aggr: Array[(List[Object], Int)]): JsObject = {
-      var json = Json.obj()
-      for (i <- 0 until aggr.length) {
-        json = json + ("" + aggr(i)._1 -> JsNumber(aggr(i)._2))
+  implicit val metricsJson: OFormat[Metrics] = Json.format[Metrics]
+  implicit val aggregateJson: Writes[Array[(List[Object], Int)]] =
+    new Writes[Array[(List[Object], Int)]] {
+      def writes(aggr: Array[(List[Object], Int)]): JsObject = {
+        var json = Json.obj()
+        for (i <- 0 until aggr.length) {
+          json = json + ("" + aggr(i)._1 -> JsNumber(aggr(i)._2))
+        }
+        return json
       }
-      return json
     }
-  }
 
   def testML(): Action[AnyContent] = Action {
     val result = dao.testML()
@@ -91,7 +90,7 @@ class SparkController @Inject() (
   }
 
   def values(): Action[AnyContent] = Action {
-    val result = dao.values()
+    dao.values()
     Ok(Json.toJson("hello"))
   }
 

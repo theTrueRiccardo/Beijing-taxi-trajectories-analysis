@@ -12,10 +12,10 @@ case class Detection(
   def date(): String = {
     dateTime.toLocalDate().toString()
   }
-  def longitude(): Double = {
+  def longitude: Double = {
     coordinate.longitude
   }
-  def latitude(): Double = {
+  def latitude: Double = {
     coordinate.latitude
   }
 }

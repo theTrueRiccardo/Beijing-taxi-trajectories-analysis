@@ -14,7 +14,7 @@ case class DateTime(date: String, time: String) extends Serializable {
     val newHours = (hours + 1) % 24;
     val newMinutes = 0
     val newSeconds = 0
-    val newTime = newHours + ":" + newMinutes + ":" + newSeconds;
+    val newTime = s"$newHours:$newMinutes:$newSeconds";
     var newDate = ""
     // PRE: the month or the year never has to be advanced
     if (newHours == 0) {

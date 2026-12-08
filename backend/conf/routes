@@ -8,15 +8,15 @@ GET     /schedaTaxi/:id             controllers.SparkController.taxiProfile(id :
 
 GET     /analisiDimensionale        controllers.SparkController.dimensionalAnalysis(dim : List[String])
 
-GET     /testML                     controllers.SparkController.testML
+GET     /testML                     controllers.SparkController.testML()
 
-GET     /pipeline                   controllers.SparkController.pipeline
+GET     /pipeline                   controllers.SparkController.pipeline()
 
 GET     /classifica/:longitudine/:latitudine                 controllers.SparkController.classify(longitudine : Double, latitudine : Double)
 
-GET     /cluster                    controllers.SparkController.cluster
+GET     /cluster                    controllers.SparkController.cluster()
 
-GET     /valori                    controllers.SparkController.values
+GET     /valori                    controllers.SparkController.values()
 
 GET     /                           controllers.Assets.at(page = "index.html")
 

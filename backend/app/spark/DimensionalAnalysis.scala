@@ -1,15 +1,9 @@
 package spark;
 import utils._
-import org.apache.spark.sql.SparkSession
 import org.apache.spark.SparkContext
-import org.apache.spark.SparkConf
-import org.apache.spark.rdd.RDD
-import models._
 import scala.collection.mutable.ArrayBuffer
 import scala.math._
-import org.apache.spark.storage._
 import java.time.LocalTime
-import java.time.temporal.ChronoUnit
 import util.control.Breaks._
 
 class DimensionalAnalysis(sparkContext: SparkContext) {
@@ -49,7 +43,8 @@ class DimensionalAnalysis(sparkContext: SparkContext) {
     )
     val userDimensionsSorted = userDimensionsRangesSorted.map(x => x._1)
     val userRangesSorted = userDimensionsRangesSorted.map(x => x._2)
-    for (number <- 1 until ((pow(2, dimensions.length)).asInstanceOf[Int])) {
+    var number = 1
+    while (number < (pow(2, dimensions.length)).asInstanceOf[Int]) {
       val bitString1 = (number).toBinaryString
       var bitString = bitString1
       if (bitString1.length < 4) {
@@ -57,7 +52,7 @@ class DimensionalAnalysis(sparkContext: SparkContext) {
         for (i <- 1 to 4 - bitString1.length) zeros = s"0$zeros"
         bitString = s"$zeros$bitString1"
       }
-      var queryDimensionsSubset = new ArrayBuffer[String]()
+      val queryDimensionsSubset = new ArrayBuffer[String]()
       for (index <- 0 until bitString.length) {
         if (bitString.charAt(index) == '1') {
           queryDimensionsSubset += this.dimensions(index)
@@ -67,7 +62,6 @@ class DimensionalAnalysis(sparkContext: SparkContext) {
         println(
           s"matched dimensions: $queryDimensionsSubset---$userDimensionsSorted"
         )
-        val dimensionsCount = queryDimensionsSubset.length
         // x.getClass.getDeclaredMethod(accessor).invoke(x) = x.accessor
         // [x,y)
         val dim0 = queryDimensionsSubset(0)
@@ -79,7 +73,7 @@ class DimensionalAnalysis(sparkContext: SparkContext) {
               (List(x.getClass.getDeclaredMethod(accessor0).invoke(x)), 1)
             )
             .reduceByKey(_ + _)
-            .collect
+            .collect()
         else {
           var max = null: Bound; var min = null: Bound;
           var isTime = false
@@ -93,7 +87,7 @@ class DimensionalAnalysis(sparkContext: SparkContext) {
           }
           var lb = new Bound(min.value)
           var ub = lb + width0
-          var buckets = new ArrayBuffer[(List[Object], Int)]();
+          val buckets = new ArrayBuffer[(List[Object], Int)]();
           rdd.cache()
           var midnightsEncountered = 0
           breakable {
@@ -101,11 +95,11 @@ class DimensionalAnalysis(sparkContext: SparkContext) {
               if (isTime) {
                 if (LocalTime.parse(lb.timeValue).getHour() == 0)
                   midnightsEncountered = midnightsEncountered + 1
-                if (midnightsEncountered == 2) break
+                if (midnightsEncountered == 2) break()
               }
               println(s"lb=$lb   ub=$ub   max=$max")
               // the category label is part of the JSON response keys: kept unchanged
-              var category0 = s"da $lb a $ub"
+              val category0 = s"da $lb a $ub"
               val counts = rdd
                 .filter(x =>
                   new Bound(
@@ -117,7 +111,7 @@ class DimensionalAnalysis(sparkContext: SparkContext) {
                 )
                 .map(x => (List(category0), 1))
                 .reduceByKey(_ + _)
-                .collect
+                .collect()
               if (counts.length != 0) buckets += (counts(0))
               else buckets += ((List(category0), 0))
               lb = ub
@@ -127,6 +121,7 @@ class DimensionalAnalysis(sparkContext: SparkContext) {
           return buckets.toArray
         }
       }
+      number += 1
     }
     // dummy
     return (Array((List(1, 2, 3), 1), (List(4, 5, 6), 13)))
@@ -136,7 +131,7 @@ class DimensionalAnalysis(sparkContext: SparkContext) {
   def sortedDimensionRanges(
       input: List[String]
   ): ArrayBuffer[(String, Double)] = {
-    var pairs = new ArrayBuffer[(String, Double)]
+    val pairs = new ArrayBuffer[(String, Double)]
     for (i <- 0 until input.length - 1) {
       if (i % 2 == 0) {
         pairs += ((input(i), input(i + 1).toDouble))

@@ -1,5 +1,4 @@
 package utils
-import scala.reflect.ClassTag
 import java.time.LocalTime
 import java.time.temporal.ChronoUnit
 class Bound(var value: Any) extends Serializable {

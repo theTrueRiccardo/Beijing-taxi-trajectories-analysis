@@ -1,3 +1,5 @@
+import play.sbt.routes.RoutesKeys
+
 name := "taxi-trajectory-analytics"
 organization := "com.riccardo"
 
@@ -15,6 +17,10 @@ libraryDependencies ++= Seq(
   "org.apache.spark" %% "spark-mllib" % sparkVersion
 )
 libraryDependencySchemes += "org.scala-lang.modules" %% "scala-parser-combinators" % VersionScheme.Always
+
+// The routes do not use the versioned Assets.Asset type: drop its default import
+// so that the generated router files do not contain an unused import
+RoutesKeys.routesImport -= "controllers.Assets.Asset"
 
 // for formatting the code writing sbt format
 addCommandAlias("format", "scalafmtAll; scalafmtSbt")
