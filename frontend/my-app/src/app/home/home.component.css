@@ -1,0 +1,28 @@
+/* Fills the space left by the navbar without ever exceeding it. */
+:host {
+  display: flex;
+  flex: 1 1 0;
+  min-height: 0;
+}
+
+.container {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+/* Only the image shrinks when the viewport is short. */
+.card {
+  display: flex;
+  min-height: 0;
+}
+
+.taxi-image {
+  width: 100%;
+  min-height: 0;
+  object-fit: cover;
+}
+
+.message {
+  flex-shrink: 0;
+}
