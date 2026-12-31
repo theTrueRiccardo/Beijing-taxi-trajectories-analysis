@@ -37,7 +37,7 @@ export class DimensionalAnalysisComponent implements OnInit {
           {
 
       list2.options.length=0;
-      list2.options[0] = new Option('Default', '-1');
+      list2.options[0] = new Option('Default', '');
 
 
 
@@ -79,7 +79,7 @@ export class DimensionalAnalysisComponent implements OnInit {
 
 
 
-  onClickSubmit(parameter: String, range:String ) {
+  onClickSubmit(parameter: string, range: string ) {
     document.getElementById("loading")!.style.display = 'block';
     this.getAnalysis(parameter,range)
    }
@@ -88,8 +88,8 @@ export class DimensionalAnalysisComponent implements OnInit {
     console.log(0)
    }
 
-   public getAnalysis(dimension : String, scale : String): void{
-    this.analysisService.getAnalysis(dimension,scale).subscribe(
+   public getAnalysis(dimension : string, range? : string): void{
+    this.analysisService.getAnalysis(dimension,range).subscribe(
       (response: JSON ) => {
         this.data = response;
         console.log(this.data)
