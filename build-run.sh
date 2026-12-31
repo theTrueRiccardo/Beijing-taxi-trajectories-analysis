@@ -12,6 +12,7 @@ npm --prefix ./frontend/my-app run build
 rm -rf ./backend/public
 mkdir ./backend/public
 cp -r ./frontend/my-app/dist/my-app/* ./backend/public
+cp ./resources ./backend/public
 
 echo "Frontend is built and put inside the server directory"
 
