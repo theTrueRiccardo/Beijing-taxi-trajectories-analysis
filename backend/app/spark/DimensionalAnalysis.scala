@@ -66,8 +66,6 @@ class DimensionalAnalysis(sparkContext: SparkContext) {
         println(
           s"matched dimensions: $queryDimensionsSubset---$userDimensionsSorted"
         )
-        // x.getClass.getDeclaredMethod(accessor).invoke(x) = x.accessor
-        // [x,y)
         val dim0 = queryDimensionsSubset(0)
         val accessor0 = dimensionAccessors(dim0)
         val width0 = userRangesSorted(0)
