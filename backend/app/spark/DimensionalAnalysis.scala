@@ -8,6 +8,8 @@ import util.control.Breaks._
 
 class DimensionalAnalysis(sparkContext: SparkContext) {
 
+  val SEED = 3172635;
+
   val taxiFiles = (sys.env
     .get("DATASET")
     .get
@@ -17,7 +19,8 @@ class DimensionalAnalysis(sparkContext: SparkContext) {
     .flatMap { case (_, contentOfFile) => contentOfFile.split("\\r?\\n") }
     .filter(line => line.trim.nonEmpty)
     .map(x => Util.parseDetection(x))
-    .sample(false, 0.01)
+    .sample(false, 0.01, SEED)
+    .cache();
   // these dimensions are sorted lexicographically
   // (they are the dimension names received from the API, kept unchanged)
   val dimensions = Array("data", "latitudine", "longitudine", "ora")
@@ -37,24 +40,24 @@ class DimensionalAnalysis(sparkContext: SparkContext) {
   def dimensionalQuery(
       userDimensions: List[String]
   ): Array[(List[Object], Int)] = { // to be reviewed
-    println("method called")
     val userDimensionsRangesSorted = sortedDimensionRanges(
       userDimensions
     )
     val userDimensionsSorted = userDimensionsRangesSorted.map(x => x._1)
     val userRangesSorted = userDimensionsRangesSorted.map(x => x._2)
+    // Cycle all subsets of dimensions, excluding the empty set
     var number = 1
     while (number < (pow(2, dimensions.length)).asInstanceOf[Int]) {
-      val bitString1 = (number).toBinaryString
-      var bitString = bitString1
-      if (bitString1.length < 4) {
+      val bitString: String = (number).toBinaryString
+      var paddedBitString: String = bitString
+      if (bitString.length < 4) {
         var zeros = ""
-        for (i <- 1 to 4 - bitString1.length) zeros = s"0$zeros"
-        bitString = s"$zeros$bitString1"
+        for (i <- 1 to 4 - bitString.length) zeros = s"0$zeros"
+        paddedBitString = s"$zeros$bitString"
       }
       val queryDimensionsSubset = new ArrayBuffer[String]()
-      for (index <- 0 until bitString.length) {
-        if (bitString.charAt(index) == '1') {
+      for (index <- 0 until paddedBitString.length) {
+        if (paddedBitString.charAt(index) == '1') {
           queryDimensionsSubset += this.dimensions(index)
         }
       }
@@ -69,8 +72,15 @@ class DimensionalAnalysis(sparkContext: SparkContext) {
         val width0 = userRangesSorted(0)
         if (width0 == -1)
           return rdd
-            .map(x =>
-              (List(x.getClass.getDeclaredMethod(accessor0).invoke(x)), 1)
+            .map(detection =>
+              (
+                List(
+                  detection.getClass
+                    .getDeclaredMethod(accessor0)
+                    .invoke(detection)
+                ),
+                1
+              )
             )
             .reduceByKey(_ + _)
             .collect()
@@ -128,6 +138,9 @@ class DimensionalAnalysis(sparkContext: SparkContext) {
       .asInstanceOf[Array[(List[Object], Int)]]
   }
 
+//the input is a list of dimension and scale, in pairs (e.g. dim1, scale1, dim2, scale2, ...)
+//the even position in the array always contains a dimension
+//The method returns a list of pairs (dimension, scale) sorted lexicographically by dimension
   def sortedDimensionRanges(
       input: List[String]
   ): ArrayBuffer[(String, Double)] = {
@@ -138,7 +151,6 @@ class DimensionalAnalysis(sparkContext: SparkContext) {
       }
     }
     val result = pairs.sortBy(x => x._1)
-    println(result)
     return result
   }
 

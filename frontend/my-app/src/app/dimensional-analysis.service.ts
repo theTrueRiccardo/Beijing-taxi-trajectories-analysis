@@ -15,14 +15,14 @@ export class DimensionalAnalysisService {
 
   constructor(private http : HttpClient) { }
 
-  public getAnalysis(val : String , val1 : String): Observable<JSON> {
+  public getAnalysis(dimension : String , scale : String): Observable<JSON> {
     let observable: Observable<JSON>;
-    if (this.cache && this.parameter == val && this.range == val1) {
+    if (this.cache && this.parameter == dimension && this.range == scale) {
     observable = of(this.cache);
-    }  else if (this.cachedObservable && this.parameter == val && this.range == val1) {
+    }  else if (this.cachedObservable && this.parameter == dimension && this.range == scale) {
     observable = this.cachedObservable;
     } else {
-    this.cachedObservable = this.http.get<JSON>(`${this.apiServerUrl}/analisiDimensionale?dim=${val}&dim=${val1}`)
+    this.cachedObservable = this.http.get<JSON>(`${this.apiServerUrl}/analisiDimensionale?dim=${dimension}&dim=${scale}`)
       .pipe(
         tap(res => this.cache = res),
         share(),

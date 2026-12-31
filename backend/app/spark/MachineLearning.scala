@@ -133,9 +133,7 @@ class MachineLearning(
         x.latitude >= 35.0 && x.latitude <= 44.0
           && x.longitude >= 115 && x.longitude <= 118
       )
-      .map(x =>
-        (x.dateTime.toLocalTime().toString(), x.longitude, x.latitude)
-      )
+      .map(x => (x.dateTime.toLocalTime().toString(), x.longitude, x.latitude))
     // we set the seed to pi for reproducibility reasons
     // we sample because otherwise training would take an unsustainable amount of time
     // withReplacement, fraction, seed
