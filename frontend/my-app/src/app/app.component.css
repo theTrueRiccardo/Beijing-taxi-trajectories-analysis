@@ -1,0 +1,11 @@
+/* Column layout as tall as the viewport: the navbar keeps its own height and
+   the routed component can take up the remaining space. */
+:host {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+nav {
+  flex-shrink: 0;
+}
