@@ -1,5 +1,5 @@
 if [ -z "$1" ]; then
-    echo "Error: you must pass as argument the path of the data directory" >&2
+    echo "Error: you must pass as argument the path of the data directory in which taxi files are stored" >&2
     exit 1
 fi
 
