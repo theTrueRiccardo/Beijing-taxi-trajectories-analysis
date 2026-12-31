@@ -9,6 +9,7 @@ import util.control.Breaks._
 class DimensionalAnalysis(sparkContext: SparkContext) {
 
   val SEED = 3172635;
+  val DATASET_FRACTION = 0.01
 
   val taxiFiles = (sys.env
     .get("DATASET")
@@ -19,7 +20,7 @@ class DimensionalAnalysis(sparkContext: SparkContext) {
     .flatMap { case (_, contentOfFile) => contentOfFile.split("\\r?\\n") }
     .filter(line => line.trim.nonEmpty)
     .map(x => Util.parseDetection(x))
-    .sample(false, 0.01, SEED)
+    .sample(false, DATASET_FRACTION, SEED)
     .cache();
   // these dimensions are sorted lexicographically
   // (they are the dimension names received from the API, kept unchanged)
