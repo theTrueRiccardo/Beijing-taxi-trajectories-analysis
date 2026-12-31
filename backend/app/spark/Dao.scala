@@ -28,18 +28,11 @@ class Dao {
     this.perTaxiAnalysis.values()
   }
 
-  def validateDimensionalQuery(
-      dimension: String,
-      range: Option[Double]
-  ): Option[String] = {
-    return this.dimensionalAnalysis.validateQuery(dimension, range)
-  }
-
   def dimensionalAnalysis(
       dimension: String,
-      range: Option[Double]
+      scale: Option[Double]
   ): Array[(List[Object], Int)] = {
-    return this.dimensionalAnalysis.dimensionalQuery(dimension, range)
+    return this.dimensionalAnalysis.dimensionalQuery(dimension, scale)
   }
 
   def pipeline(): Metrics = {

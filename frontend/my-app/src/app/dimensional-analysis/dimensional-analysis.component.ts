@@ -88,8 +88,8 @@ export class DimensionalAnalysisComponent implements OnInit {
     console.log(0)
    }
 
-   public getAnalysis(dimension : string, range? : string): void{
-    this.analysisService.getAnalysis(dimension,range).subscribe(
+   public getAnalysis(dimension : string, scale? : string): void{
+    this.analysisService.getAnalysis(dimension,scale).subscribe(
       (response: JSON ) => {
         this.data = response;
         console.log(this.data)

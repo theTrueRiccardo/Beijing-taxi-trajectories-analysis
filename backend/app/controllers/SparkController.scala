@@ -75,14 +75,10 @@ class SparkController @Inject() (
 
   def dimensionalAnalysis(
       dimension: String,
-      range: Option[Double]
+      scale: Option[Double]
   ): Action[AnyContent] = Action {
-    dao.validateDimensionalQuery(dimension, range) match {
-      case Some(error) => BadRequest(Json.obj("error" -> error))
-      case None =>
-        val result = dao.dimensionalAnalysis(dimension, range)
-        Ok(Json.toJson(result))
-    }
+    val result = dao.dimensionalAnalysis(dimension, scale)
+    Ok(Json.toJson(result))
   }
 
   def classify(longitude: Double, latitude: Double): Action[AnyContent] =
