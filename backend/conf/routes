@@ -6,7 +6,7 @@
 
 GET     /schedaTaxi/:id             controllers.SparkController.taxiProfile(id : Int)
 
-GET     /analisiDimensionale        controllers.SparkController.dimensionalAnalysis(dim : List[String])
+GET     /analisiDimensionale        controllers.SparkController.dimensionalAnalysis(dimension : String, scale : Option[Double])
 
 GET     /testML                     controllers.SparkController.testML()
 

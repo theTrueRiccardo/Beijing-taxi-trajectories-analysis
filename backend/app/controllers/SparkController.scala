@@ -5,6 +5,7 @@ import play.api.mvc._
 import play.api.libs.json._
 import spark._
 import models._
+import models.barchart.{Bar, BarChart}
 import utils._
 
 @Singleton
@@ -47,16 +48,8 @@ class SparkController @Inject() (
     )
     .format[TaxiProfile]
   implicit val metricsJson: OFormat[Metrics] = Json.format[Metrics]
-  implicit val aggregateJson: Writes[Array[(List[Object], Int)]] =
-    new Writes[Array[(List[Object], Int)]] {
-      def writes(aggr: Array[(List[Object], Int)]): JsObject = {
-        var json = Json.obj()
-        for (i <- 0 until aggr.length) {
-          json = json + ("" + aggr(i)._1 -> JsNumber(aggr(i)._2))
-        }
-        return json
-      }
-    }
+  implicit val barJson: OFormat[Bar] = Json.format[Bar]
+  implicit val barChartJson: OFormat[BarChart] = Json.format[BarChart]
 
   def testML(): Action[AnyContent] = Action {
     val result = dao.testML()
@@ -73,8 +66,11 @@ class SparkController @Inject() (
     Ok(Json.toJson(result))
   }
 
-  def dimensionalAnalysis(dim: List[String]): Action[AnyContent] = Action {
-    val result = dao.dimensionalAnalysis(dim)
+  def dimensionalAnalysis(
+      dimension: String,
+      scale: Option[Double]
+  ): Action[AnyContent] = Action {
+    val result = dao.dimensionalAnalysis(dimension, scale)
     Ok(Json.toJson(result))
   }
 

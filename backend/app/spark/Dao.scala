@@ -1,6 +1,7 @@
 package spark;
 import org.apache.spark.sql.SparkSession
 import models._
+import models.barchart.BarChart
 import utils._
 import com.google.inject.Singleton
 
@@ -29,9 +30,13 @@ class Dao {
   }
 
   def dimensionalAnalysis(
-      dimensions: List[String]
-  ): Array[(List[Object], Int)] = {
-    return this.dimensionalAnalysis.dimensionalQuery(dimensions)
+      dimension: String,
+      scale: Option[Double]
+  ): BarChart = {
+    return this.dimensionalAnalysis.dimensionalQueryV2(
+      dimension,
+      scale.map(_.toString)
+    )
   }
 
   def pipeline(): Metrics = {
