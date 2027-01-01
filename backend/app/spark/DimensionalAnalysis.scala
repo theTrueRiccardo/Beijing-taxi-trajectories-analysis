@@ -1,6 +1,7 @@
 package spark;
 import utils._
 import models.Detection
+import models.barchart.{Bar, BarChart}
 import org.apache.spark.SparkContext
 import scala.collection.mutable.ArrayBuffer
 import scala.math._
@@ -144,21 +145,23 @@ class DimensionalAnalysis(sparkContext: SparkContext) {
   def dimensionalQueryV2(
       dimension: String,
       scale: Option[String] = None
-  ): Array[(List[Object], Int)] = {
+  ): BarChart = {
     val width = scale.map(_.toDouble).filter(_ > 0)
 
     if (width.isEmpty || dimension == "data") {
-      val key: Detection => Object = dimension match {
+      val key: Detection => String = dimension match {
         case "data"        => d => d.date()
         case "ora"         => d => d.time()
-        case "latitudine"  => d => Double.box(d.latitude)
-        case "longitudine" => d => Double.box(d.longitude)
+        case "latitudine"  => d => d.latitude.toString
+        case "longitudine" => d => d.longitude.toString
       }
-      return rdd
+      val bars = rdd
         .map(d => (key(d), 1))
         .reduceByKey(_ + _)
-        .map { case (k, count) => (List(k), count) }
+        .sortByKey()
         .collect()
+        .map { case (label, count) => Bar(label, count) }
+      return BarChart(bars.toList)
     }
 
     // every dimension is mapped to a number: seconds of the day for "ora"
@@ -194,12 +197,12 @@ class DimensionalAnalysis(sparkContext: SparkContext) {
       .reduceByKey(_ + _)
       .collectAsMap()
 
-    (0 until bucketCount).map { i =>
+    val bars = (0 until bucketCount).map { i =>
       val lb = lo + i * w
       val ub = lb + w
-      // the category label is part of the JSON response keys: kept unchanged
-      (List[Object](s"da ${label(lb)} a ${label(ub)}"), counts.getOrElse(i, 0))
-    }.toArray
+      Bar(s"da ${label(lb)} a ${label(ub)}", counts.getOrElse(i, 0))
+    }
+    BarChart(bars.toList)
   }
 
 //the input is a list of dimension and scale, in pairs (e.g. dim1, scale1, dim2, scale2, ...)
