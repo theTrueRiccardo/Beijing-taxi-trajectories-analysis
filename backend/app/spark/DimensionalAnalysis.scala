@@ -1,5 +1,6 @@
 package spark;
 import utils._
+import models.Detection
 import org.apache.spark.SparkContext
 import scala.collection.mutable.ArrayBuffer
 import scala.math._
@@ -135,6 +136,70 @@ class DimensionalAnalysis(sparkContext: SparkContext) {
     // dummy
     return (Array((List(1, 2, 3), 1), (List(4, 5, 6), 13)))
       .asInstanceOf[Array[(List[Object], Int)]]
+  }
+
+  // Returns one bar per bucket (label, number of detections in it).
+  // Without scale (or for "data") every distinct value is its own bucket.
+  // With scale, buckets are [lb, ub) of width scale (hours for "ora").
+  def dimensionalQueryV2(
+      dimension: String,
+      scale: Option[String] = None
+  ): Array[(List[Object], Int)] = {
+    val width = scale.map(_.toDouble).filter(_ > 0)
+
+    if (width.isEmpty || dimension == "data") {
+      val key: Detection => Object = dimension match {
+        case "data"        => d => d.date()
+        case "ora"         => d => d.time()
+        case "latitudine"  => d => Double.box(d.latitude)
+        case "longitudine" => d => Double.box(d.longitude)
+      }
+      return rdd
+        .map(d => (key(d), 1))
+        .reduceByKey(_ + _)
+        .map { case (k, count) => (List(k), count) }
+        .collect()
+    }
+
+    // every dimension is mapped to a number: seconds of the day for "ora"
+    val (value, lo, hi, w, label): (
+        Detection => Double,
+        Double,
+        Double,
+        Double,
+        Double => String
+    ) = dimension match {
+      case "ora" =>
+        (
+          d => LocalTime.parse(d.time()).toSecondOfDay.toDouble,
+          0.0,
+          86400.0,
+          width.get * 3600,
+          s =>
+            if (s >= 86400) "23:59:59"
+            else LocalTime.ofSecondOfDay(s.toLong).toString
+        )
+      case "latitudine" | "longitudine" =>
+        val (max, min) = numericRanges(dimension)
+        val get: Detection => Double =
+          if (dimension == "latitudine") _.latitude else _.longitude
+        (get, min, max, width.get, _.toString)
+    }
+
+    val bucketCount = ceil((hi - lo) / w).toInt
+    val counts = rdd
+      .map(value)
+      .filter(v => v >= lo && v < hi)
+      .map(v => (scala.math.min(((v - lo) / w).toInt, bucketCount - 1), 1))
+      .reduceByKey(_ + _)
+      .collectAsMap()
+
+    (0 until bucketCount).map { i =>
+      val lb = lo + i * w
+      val ub = lb + w
+      // the category label is part of the JSON response keys: kept unchanged
+      (List[Object](s"da ${label(lb)} a ${label(ub)}"), counts.getOrElse(i, 0))
+    }.toArray
   }
 
 //the input is a list of dimension and scale, in pairs (e.g. dim1, scale1, dim2, scale2, ...)
