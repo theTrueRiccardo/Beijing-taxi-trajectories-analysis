@@ -1,5 +1,6 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, OnInit } from '@angular/core';
+import { BarChart } from '../bar-chart';
 import { DimensionalAnalysisService } from '../dimensional-analysis.service';
 import * as am4core from '@amcharts/amcharts4/core';
 import * as am4charts from '@amcharts/amcharts4/charts';
@@ -12,7 +13,7 @@ import am4themes_animated from '@amcharts/amcharts4/themes/animated';
 })
 export class DimensionalAnalysisComponent implements OnInit {
 
-  data : JSON | undefined;
+  data : BarChart | undefined;
   parameter : String = ""
   constructor(private analysisService : DimensionalAnalysisService) { }
   check : number = 0
@@ -90,7 +91,7 @@ export class DimensionalAnalysisComponent implements OnInit {
 
    public getAnalysis(dimension : string, scale? : string): void{
     this.analysisService.getAnalysis(dimension,scale).subscribe(
-      (response: JSON ) => {
+      (response: BarChart ) => {
         this.data = response;
         console.log(this.data)
         this.drawChart(response)
@@ -102,7 +103,7 @@ export class DimensionalAnalysisComponent implements OnInit {
     )
   }
 
-  drawChart( response: JSON ){
+  drawChart( response: BarChart ){
         am4core.useTheme(am4themes_animated);
         let chart = am4core.create("chartdiv", am4charts.XYChart);
         chart.scrollbarX = new am4core.Scrollbar();
@@ -110,37 +111,10 @@ export class DimensionalAnalysisComponent implements OnInit {
         document.getElementById("loading")!.style.display = 'none';
 
 
-        let r  : String = JSON.stringify(response)
-        console.log(r)
-
-        let parameters: String[] = r.split(",",7)
-        console.log(parameters)
-        let param : String[] = []
-        let value : Number[] = []
-
-        for(let i = 0 ; i < parameters.length ; i++) {
-          let x = parameters[i].lastIndexOf(":")
-          let y = parameters[i].indexOf("(")
-          let z = parameters[i].indexOf(")")
-          value.push(parseInt(parameters[i].substring(x+1)))
-          param.push(parameters[i].substring(y+1,z))
-        }
-
-        console.log(param);
-        console.log(value)
-
-          let k = 0
-          for( k = 0 ; k < param.length  ; k ++){
-            chart.data.push({
-               "category" : param[k],
-               "value": value[k]
-            })
-          }
-
-
-
-    console.log(chart.data)
-
+        chart.data = response.bars.map(bar => ({
+          "category" : bar.label,
+          "value": bar.count
+        }));
 
     let categoryAxis = chart.xAxes.push(new am4charts.CategoryAxis());
     categoryAxis.dataFields.category = "category";
