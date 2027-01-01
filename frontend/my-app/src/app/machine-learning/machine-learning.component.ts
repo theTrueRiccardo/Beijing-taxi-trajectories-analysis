@@ -6,6 +6,7 @@ import * as am4charts from "@amcharts/amcharts4/charts";
 import am4themes_animated from "@amcharts/amcharts4/themes/animated";
 import * as am4maps from "@amcharts/amcharts4/maps";
 import am4geodata_worldLow from "@amcharts/amcharts4-geodata/worldLow";
+import { environment } from 'src/environments/environment';
 
 @Component({
   selector: 'app-machine-learning',
@@ -13,6 +14,8 @@ import am4geodata_worldLow from "@amcharts/amcharts4-geodata/worldLow";
   styleUrls: ['./machine-learning.component.css']
 })
 export class MachineLearningComponent implements OnInit {
+
+   readonly taxiDenseRegionsUrl = `${environment.apiBaseUrl}/resource/taxi-dense-regions.jpeg`;
 
    cluster: String = "Loading"
    km1 : Number = 0
