@@ -38,7 +38,6 @@ class DimensionalAnalysis(sparkContext: SparkContext) {
   private val fileGroups: Seq[Seq[String]] =
     (0 until partitions).map(p => files.indices.filter(_ % partitions == p).map(files))
 
-  // Sample raw lines before parsing, so only ~DATASET_FRACTION of them is parsed.
   val rdd = sparkContext
     .parallelize(fileGroups, partitions)
     .flatMap(group =>
