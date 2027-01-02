@@ -16,8 +16,7 @@ class DimensionalAnalysis(sparkContext: SparkContext) {
 
   val taxiFiles = (sys.env
     .get("DATASET")
-    .get
-    .replaceAll("\\\\", "/"))
+    .get)
   private val logger = LoggerFactory.getLogger("application")
 
   // One directory listing on the driver; files are then split round-robin into

@@ -47,7 +47,6 @@ class SparkController @Inject() (
       )
     )
     .format[TaxiProfile]
-  implicit val metricsJson: OFormat[Metrics] = Json.format[Metrics]
   implicit val barJson: OFormat[Bar] = Json.format[Bar]
   implicit val barChartJson: OFormat[BarChart] = Json.format[BarChart]
 

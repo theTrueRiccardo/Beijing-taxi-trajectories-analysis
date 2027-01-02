@@ -9,7 +9,7 @@ import java.nio.file.Paths
 
 class PerTaxiAnalysis(sparkContext: SparkContext) extends Serializable {
 
-  val taxiFilesFolder = (sys.env.get("DATASET").get.replaceAll("\\\\", "/"))
+  val taxiFilesFolder = (sys.env.get("DATASET").get)
   val taxiCostPerKm = 3.08
 
   def profile(id: Int): TaxiProfile = {
