@@ -1,50 +1,50 @@
 # See http://help.github.com/ignore-files/ for more about ignoring files.
 
 # compiled output
-frontend/my-app/dist
-frontend/my-app/tmp
-frontend/my-app/out-tsc
+frontend/dist
+frontend/tmp
+frontend/out-tsc
 # Only exists if Bazel was run
-frontend/my-app/bazel-out
+frontend/bazel-out
 vis.csv
 
 # dependencies
-frontend/my-app/node_modules
+frontend/node_modules
 
 # profiling files
-#frontend/my-app/chrome-profiler-events*.json
+#frontend/chrome-profiler-events*.json
 
 # IDEs and editors
-#frontend/my-app/.idea
-#frontend/my-app/.project
-#frontend/my-app/.classpath
-#frontend/my-app/.c9/
-#frontend/my-app/*.launch
-#frontend/my-app/.settings/
-#frontend/my-app/*.sublime-workspace
+#frontend/.idea
+#frontend/.project
+#frontend/.classpath
+#frontend/.c9/
+#frontend/*.launch
+#frontend/.settings/
+#frontend/*.sublime-workspace
 
 # IDE - VSCode
-#frontend/my-app/.vscode/*
-#frontend/my-app/!.vscode/settings.json
-#frontend/my-app/!.vscode/tasks.json
-#frontend/my-app/!.vscode/launch.json
-#frontend/my-app/!.vscode/extensions.json
-#frontend/my-app/.history/*
+#frontend/.vscode/*
+#frontend/!.vscode/settings.json
+#frontend/!.vscode/tasks.json
+#frontend/!.vscode/launch.json
+#frontend/!.vscode/extensions.json
+#frontend/.history/*
 
 # misc
-#frontend/my-app/.angular/cache
-#frontend/my-app/.sass-cache
-#frontend/my-app/connect.lock
-#frontend/my-app/coverage
-#frontend/my-app/libpeerconnection.log
-#frontend/my-app/npm-debug.log
-#frontend/my-app/yarn-error.log
-#frontend/my-app/testem.log
-#frontend/my-app/typings
+#frontend/.angular/cache
+#frontend/.sass-cache
+#frontend/connect.lock
+#frontend/coverage
+#frontend/libpeerconnection.log
+#frontend/npm-debug.log
+#frontend/yarn-error.log
+#frontend/testem.log
+#frontend/typings
 
 # System Files
-#frontend/my-app/.DS_Store
-#frontend/my-app/Thumbs.db
+#frontend/.DS_Store
+#frontend/Thumbs.db
 
 .metals/
 .vscode/

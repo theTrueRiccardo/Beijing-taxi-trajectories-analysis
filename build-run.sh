@@ -6,12 +6,12 @@ fi
 set -e
 
 SRC_DATASET_DIR=$1
-npm --prefix ./frontend/my-app install
-npm --prefix ./frontend/my-app run build
+npm --prefix ./frontend install
+npm --prefix ./frontend run build
 
 rm -rf ./backend/public
 mkdir ./backend/public
-cp -r ./frontend/my-app/dist/my-app/* ./backend/public
+cp -r ./frontend/dist/my-app/* ./backend/public
 cp -r ./resources ./backend/public
 
 echo "Frontend is built and put inside the server directory"
