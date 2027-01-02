@@ -15,7 +15,10 @@ RUN ["sh", "-c", "mkdir /taxi-app/data"]
 
 ENV DATASET=/taxi-app/data
 
-ENV JAVA_OPTS="-Xms10g -Xmx12g \
+# Inital heap size (Xms) equals to max heap size (Xmx) so allocation is avoided and the app is faster
+# 4GB are enough for the application and are less than the maximum RAM size of Docker VM.
+# This implies that garbage collecion occurs before Docker goes into swap mode, preventing slowness
+ENV JAVA_OPTS="-Xms4g -Xmx4g \
 -XX:+IgnoreUnrecognizedVMOptions \
 --add-opens=java.base/java.lang=ALL-UNNAMED \
 --add-opens=java.base/java.lang.invoke=ALL-UNNAMED \

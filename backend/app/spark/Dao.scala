@@ -20,7 +20,6 @@ class Dao {
   val dimensionalAnalysis = new DimensionalAnalysis(spark.sparkContext)
   val machineLearning =
     new MachineLearning(spark.sparkContext, spark, perTaxiAnalysis)
-  val logData = spark.sparkContext.textFile(dataset).cache()
 
   def taxiProfile(id: Int): TaxiProfile = {
     return this.perTaxiAnalysis.profile(id)
