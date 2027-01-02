@@ -33,7 +33,7 @@ class DimensionalAnalysis(sparkContext: SparkContext) {
         .sorted
     finally stream.close()
   }
-  private val partitions = sparkContext.defaultParallelism * 2
+  private val partitions: Int = sparkContext.defaultParallelism * 2
   private val fileGroups: Seq[Seq[String]] =
     (0 until partitions).map(p => files.indices.filter(_ % partitions == p).map(files))
 
