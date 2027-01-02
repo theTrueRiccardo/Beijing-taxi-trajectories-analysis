@@ -15,7 +15,7 @@ import { environment } from 'src/environments/environment';
 })
 export class MachineLearningComponent implements OnInit {
 
-   readonly taxiDenseRegionsUrl = `${environment.apiBaseUrl}/resource/taxi-dense-regions.jpeg`;
+   readonly taxiDenseRegionsUrl = `${environment.apiBaseUrl}/resources/taxi-dense-regions.jpeg`;
 
    cluster: String = "Loading"
    km1 : Number = 0

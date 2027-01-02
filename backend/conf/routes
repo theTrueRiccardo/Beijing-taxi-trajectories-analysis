@@ -20,4 +20,6 @@ GET     /valori                    controllers.SparkController.values()
 
 GET     /                           controllers.Assets.at(page = "index.html")
 
+GET     /home                           controllers.Assets.at(page = "index.html")
+
 GET     /*file                      controllers.Assets.at(file)
