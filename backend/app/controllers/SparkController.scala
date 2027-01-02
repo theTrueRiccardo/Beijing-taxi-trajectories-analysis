@@ -51,16 +51,6 @@ class SparkController @Inject() (
   implicit val barJson: OFormat[Bar] = Json.format[Bar]
   implicit val barChartJson: OFormat[BarChart] = Json.format[BarChart]
 
-  def testML(): Action[AnyContent] = Action {
-    val result = dao.testML()
-    Ok(Json.toJson(result))
-  }
-
-  def pipeline(): Action[AnyContent] = Action {
-    val result = dao.pipeline()
-    Ok(Json.toJson(result))
-  }
-
   def taxiProfile(id: Int): Action[AnyContent] = Action {
     val result = dao.taxiProfile(id)
     Ok(Json.toJson(result))
@@ -74,20 +64,9 @@ class SparkController @Inject() (
     Ok(Json.toJson(result))
   }
 
-  def classify(longitude: Double, latitude: Double): Action[AnyContent] =
-    Action {
-      val result = dao.classify(longitude, latitude)
-      Ok(Json.toJson(result))
-    }
-
   def cluster(): Action[AnyContent] = Action {
     val result = dao.cluster()
     Ok(Json.toJson(result))
-  }
-
-  def values(): Action[AnyContent] = Action {
-    dao.values()
-    Ok(Json.toJson("hello"))
   }
 
 }

@@ -191,18 +191,4 @@ class PerTaxiAnalysis(sparkContext: SparkContext) extends Serializable {
       .reduce((x, y) => x + y)
   }
 
-  def values(): Unit = {
-    for (i <- 1100 until 1300) {
-      if (i != 173 && i != 202) {
-        val taxiProfile = profile(i)
-        val km = taxiProfile.km
-        val activeTime = taxiProfile.activeTime
-        val idleTime = taxiProfile.idleTime
-        println(s"$km $activeTime $idleTime")
-
-      }
-
-    }
-  }
-
 }

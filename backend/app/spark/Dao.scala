@@ -25,9 +25,6 @@ class Dao {
   def taxiProfile(id: Int): TaxiProfile = {
     return this.perTaxiAnalysis.profile(id)
   }
-  def values(): Unit = {
-    this.perTaxiAnalysis.values()
-  }
 
   def dimensionalAnalysis(
       dimension: String,
@@ -37,18 +34,6 @@ class Dao {
       dimension,
       scale.map(_.toString)
     )
-  }
-
-  def pipeline(): Metrics = {
-    return this.machineLearning.pipeline()
-  }
-
-  def classify(longitude: Double, latitude: Double): Int = {
-    return this.machineLearning.classify(longitude, latitude)
-  }
-
-  def testML(): List[String] = {
-    return this.machineLearning.testML()
   }
 
   def cluster(): String = {
