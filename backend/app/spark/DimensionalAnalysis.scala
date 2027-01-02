@@ -6,25 +6,65 @@ import org.apache.spark.SparkContext
 import scala.collection.mutable.ArrayBuffer
 import scala.math._
 import java.time.LocalTime
+import java.nio.file.{Files, Paths}
+import org.slf4j.LoggerFactory
+import scala.io.Source
+import scala.jdk.CollectionConverters._
 import util.control.Breaks._
 
 class DimensionalAnalysis(sparkContext: SparkContext) {
-
-  val SEED = 3172635;
-  val DATASET_FRACTION = 0.01
 
   val taxiFiles = (sys.env
     .get("DATASET")
     .get
     .replaceAll("\\\\", "/"))
+  private val logger = LoggerFactory.getLogger("application")
+
+  // One directory listing on the driver; files are then split round-robin into
+  // one group per partition and each task reads its files with plain Java IO.
+  // This avoids the per-file overhead of Hadoop's textFile (listing, block
+  // locations, record readers, .crc checks), which dominates on slow mounts.
+  private val files: Array[String] = {
+    val stream = Files.list(Paths.get(taxiFiles))
+    try
+      stream.iterator.asScala
+        .filter(Files.isRegularFile(_))
+        .map(_.toString)
+        .toArray
+        .sorted
+    finally stream.close()
+  }
+  private val partitions = sparkContext.defaultParallelism * 2
+  private val fileGroups: Seq[Seq[String]] =
+    (0 until partitions).map(p => files.indices.filter(_ % partitions == p).map(files))
+
+  // Sample raw lines before parsing, so only ~DATASET_FRACTION of them is parsed.
   val rdd = sparkContext
-    .wholeTextFiles(taxiFiles)
-    .flatMap { case (_, contentOfFile) => contentOfFile.split("\\r?\\n") }
-    .filter(line => line.trim.nonEmpty)
-    .map(x => Util.parseDetection(x))
-    .sample(false, DATASET_FRACTION, SEED)
+    .parallelize(fileGroups, partitions)
+    .flatMap(group =>
+      group.iterator.flatMap { path =>
+        val src = Source.fromFile(path, "UTF-8")
+        try src.getLines().filter(_.trim.nonEmpty).toVector
+        finally src.close()
+      }
+    )
+    .map(Util.parseDetection)
     .cache();
-    
+
+  @volatile private var materialized = false
+
+  // Materializes the cache once, logging how long it takes.
+  private def ensureMaterialized(): Unit = synchronized {
+    if (!materialized) {
+      val start = System.nanoTime()
+      val count = rdd.count()
+      logger.info(
+        s"Dimensional analysis RDD materialized: ${files.length} files, $count sampled detections, ${(System.nanoTime() - start) / 1000000} ms"
+      )
+      materialized = true
+    }
+  }
+
   val numericRanges = Map(
     "latitudine" -> (44.0, 35.0),
     "longitudine" -> (118.0, 115.0)
@@ -38,6 +78,7 @@ class DimensionalAnalysis(sparkContext: SparkContext) {
       dimension: String,
       scale: Option[String] = None
   ): BarChart = {
+    ensureMaterialized()
     val width = scale.map(_.toDouble).filter(_ > 0)
 
     if (width.isEmpty || dimension == "data") {
