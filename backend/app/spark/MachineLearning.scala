@@ -1,39 +1,33 @@
 package spark
-import org.apache.spark.SparkContext
-import org.apache.spark._
-import org.apache.spark.ml.classification.LogisticRegression
-import org.apache.spark.ml.linalg.Vector
-import org.apache.spark.ml.param.ParamMap
+import java.time.temporal.ChronoUnit
 import utils._
-import org.apache.spark.sql.{Row, SparkSession}
-import org.apache.spark.sql.functions.{when, _}
-import org.apache.spark.ml.evaluation.MulticlassClassificationEvaluator
+import org.apache.spark.sql.SparkSession
 import org.apache.spark.ml.feature.VectorAssembler
-import org.apache.spark.ml.classification.LogisticRegressionModel
-
 import org.apache.spark.ml.clustering.KMeans
 import org.apache.spark.ml.evaluation.ClusteringEvaluator
+import org.apache.spark.rdd.RDD
+import models.Detection
 
 class MachineLearning(
-    sparkContext: SparkContext,
-    sparkSession: SparkSession,
+    srcRdd: RDD[Array[Detection]],
     perTaxiAnalysis: PerTaxiAnalysis
 ) {
 
   def cluster(): String = {
-    val data = sparkContext.textFile("../../kmeans_data.txt")
-    val ds = data.map(s => s.split(' ').map(_.toDouble)).cache()
-    val ds1 = ds.map(x => (x(0), x(1), x(2))).collect()
-    // val ds1 = sparkContext.broadCast(ds)
-    var ds2 = Seq((1, ml.linalg.Vectors.dense(647.1955736966862, 8716.0, 45.0)))
+    // one datapoint per taxi: (idleTime, activeTime, kmTraveled)
+    val datapoints: RDD[(Double, Double, Double)] = srcRdd
+      .map(detections => detections.filter(MachineLearning.inBeijing))
+      .filter(detections => detections.length >= 2)
+      .map(MachineLearning.features)
 
-    for (i <- 1 until ds1.length) {
-      val y = (i + 1, ml.linalg.Vectors.dense(ds1(i)._1, ds1(i)._2, ds1(i)._3))
-
-      ds2 = ds2 :+ y
-    }
-
-    val dataset = sparkSession.createDataFrame(ds2).toDF("label", "features")
+    val dataset = new VectorAssembler()
+      .setInputCols(Array("idleTime", "activeTime", "kmTraveled"))
+      .setOutputCol("features")
+      .transform(
+        SparkSession.active
+          .createDataFrame(datapoints)
+          .toDF("idleTime", "activeTime", "kmTraveled")
+      )
 
     val kmeans = new KMeans().setK(3).setSeed(1L)
     val model = kmeans.fit(dataset)
@@ -53,4 +47,34 @@ class MachineLearning(
     return result
   }
 
+}
+
+// Kept outside the class so that the closures shipped to the executors
+// do not capture the (non serializable) MachineLearning instance.
+object MachineLearning {
+
+  // same bounding box used by PerTaxiAnalysis.profile
+  def inBeijing(d: Detection): Boolean =
+    d.latitude >= 35.0 && d.latitude <= 44.0 &&
+      d.longitude >= 115 && d.longitude <= 118
+
+  // Single pass over consecutive detections of one taxi, with the same
+  // semantics as PerTaxiAnalysis.taxiTimes and PerTaxiAnalysis.kmTravelled:
+  // idle = minutes between two detections at the same coordinate,
+  // active = total minutes - idle, km = sum of haversine distances.
+  def features(detections: Array[Detection]): (Double, Double, Double) = {
+    var idleTime = 0.0
+    var totalTime = 0.0
+    var kmTraveled = 0.0
+    for (i <- 1 until detections.length) {
+      val prev = detections(i - 1)
+      val curr = detections(i)
+      val minutes =
+        prev.dateTime.until(curr.dateTime, ChronoUnit.MINUTES).toDouble
+      totalTime += minutes
+      if (prev.coordinate == curr.coordinate) idleTime += minutes
+      kmTraveled += Util.haversine(prev.coordinate, curr.coordinate)
+    }
+    (idleTime, totalTime - idleTime, kmTraveled)
+  }
 }
