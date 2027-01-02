@@ -10,7 +10,6 @@ class Dao {
   val dataset = sys.env
     .get("DATASET")
     .get
-    .replaceAll("\\\\", "/") // Should be some file on your system
   val spark = SparkSession
     .builder()
     .appName("Simple Application")
